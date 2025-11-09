@@ -4,13 +4,15 @@
 //  Copyright © 2017 Evgeny Aleksandrov. All rights reserved.
 
 import Cocoa
-import MediaKeyTap
+// https://docs.google.com/document/d/1-9GIdez8KRCH4jd4gaj35SmABWoRT03-Dz3fgR_70Is/edit?usp=sharing
+//import MediaKeyTap
 
 @NSApplicationMain
-class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, MediaKeyTapDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+//    class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, MediaKeyTapDelegate {
 
     let menubarController = MenubarController()
-    var mediaKeyTap: MediaKeyTap?
+//    var mediaKeyTap: MediaKeyTap?
 
     private var prefsWindowController: NSWindowController?
     var preferencesWindowController: NSWindowController? {
@@ -31,8 +33,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, MediaKeyTa
 
         UserDefaults.standard.register(defaults: ["RadioPlayer.NotificationsEnabled": true])
 
-        mediaKeyTap = MediaKeyTap(delegate: self)
-        mediaKeyTap?.start()
+//        mediaKeyTap = MediaKeyTap(delegate: self)
+//        mediaKeyTap?.start()
     }
 
     // MARK: - NSWindowDelegate
@@ -43,14 +45,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, MediaKeyTa
 
     // MARK: - NSWindowDelegate
 
-    func handle(mediaKey: MediaKey, event: KeyEvent) {
-        switch mediaKey {
-        case .playPause:
-            menubarController.togglePlay()
-        case .previous, .rewind:
-            menubarController.previousTap()
-        case .next, .fastForward:
-            menubarController.nextTap()
-        }
-    }
+//    func handle(mediaKey: MediaKey, event: KeyEvent) {
+//        switch mediaKey {
+//        case .playPause:
+//            menubarController.togglePlay()
+//        case .previous, .rewind:
+//            menubarController.previousTap()
+//        case .next, .fastForward:
+//            menubarController.nextTap()
+//        }
+//    }
 }

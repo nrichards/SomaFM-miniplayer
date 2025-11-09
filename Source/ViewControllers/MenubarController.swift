@@ -123,7 +123,7 @@ class MenubarController {
     }
 
     @objc func updateTrackName() {
-        if reachability.connection == .none, RadioPlayer.player.timeControlStatus != .playing {
+        if reachability?.connection == .unavailable, RadioPlayer.player.timeControlStatus != .playing {
             trackItem.title = "Network unavailable"
             trackItem.target = nil
             return
@@ -145,6 +145,7 @@ class MenubarController {
             showUserNotification()
         }
 
+        // Nick: Why is this being checked during playback
         MusicSearchAPI.searchTrack()
     }
 
@@ -183,7 +184,7 @@ class MenubarController {
             return
         }
 
-        guard reachability.connection != .none else {
+        guard reachability?.connection != .none else {
             showConnectionError()
             return
         }
@@ -225,7 +226,7 @@ class MenubarController {
 
     private func selectChannel(_ channel: Channel) {
         guard let channels = SomaAPI.channels, let selectedChannelIdx = channels.index(where: { $0.id == channel.id }) else { return }
-        guard reachability.connection != .none else {
+        guard reachability?.connection != .unavailable else {
             showConnectionError()
             return
         }
@@ -262,10 +263,16 @@ class MenubarController {
 
     // MARK: - Reachability
 
-    let reachability = Reachability(hostname: "api.somafm.com")!
+    lazy var reachability: Reachability? = {
+        return try? Reachability(hostname: "api.somafm.com")
+    }()
     private var resumePlaybackTimer: Timer?
 
     private func setupReachability() {
+        guard let reachability = reachability else {
+            Log.error("Reachability could not be initialized")
+            return
+        }
         reachability.whenReachable = { _ in
             self.updateTrackName()
             self.recoverFromConnectionErrorIfNeeded()
@@ -281,7 +288,7 @@ class MenubarController {
     }
 
     private func setupRecoveringTimerIfNeeded() {
-        guard reachability.connection == .none, RadioPlayer.player.timeControlStatus == .waitingToPlayAtSpecifiedRate else { return }
+        guard reachability?.connection == .none, RadioPlayer.player.timeControlStatus == .waitingToPlayAtSpecifiedRate else { return }
 
         resumePlaybackTimer?.invalidate()
         resumePlaybackTimer = Timer.scheduledTimer(timeInterval: 5,
@@ -315,3 +322,4 @@ class MenubarController {
         }
     }
 }
+
